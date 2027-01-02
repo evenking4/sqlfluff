@@ -2213,6 +2213,7 @@ class StatementSegment(ansi.StatementSegment):
             Ref("UndropStatementSegment"),
             Ref("CommentStatementSegment"),
             Ref("CallStatementSegment"),
+            Ref("AlterSemanticViewStatementSegment"),
             Ref("AlterViewStatementSegment"),
             Ref("AlterMaterializedViewStatementSegment"),
             Ref("DropProcedureStatementSegment"),
@@ -8315,6 +8316,25 @@ class CreateViewStatementSegment(ansi.CreateViewStatementSegment):
     )
 
 
+class AlterSemanticViewStatementSegment(BaseSegment):
+    """Manage existing materializations on a Snowflake semantic view.
+
+    https://docs.snowflake.com/en/sql-reference/sql/alter-semantic-view
+    """
+
+    type = "alter_semantic_view_statement"
+
+    match_grammar = Sequence(
+        "ALTER",
+        "SEMANTIC",
+        "VIEW",
+        Ref("SemanticViewObjectReferenceSegment"),
+        OneOf("SUSPEND", "RESUME", "REFRESH", "DROP"),
+        "MATERIALIZATION",
+        Ref("SingleIdentifierGrammar"),
+    )
+
+
 class AlterViewStatementSegment(BaseSegment):
     """An `ALTER VIEW` statement, specifically for Snowflake's dialect.
 
@@ -10181,30 +10201,54 @@ class CreateStreamlitStatementSegment(BaseSegment):
         "STREAMLIT",
         Ref("IfNotExistsGrammar", optional=True),
         Ref("ObjectReferenceSegment"),
-        Sequence(
-            "ROOT_LOCATION",
-            Ref("EqualsSegment"),
-            Ref("StagePath"),
-        ),
-        Sequence(
-            "MAIN_FILE",
-            Ref("EqualsSegment"),
-            Ref("QuotedLiteralSegment"),
-        ),
-        Sequence(
-            "QUERY_WAREHOUSE",
-            Ref("EqualsSegment"),
-            OneOf(
-                Ref("ObjectReferenceSegment"),
+        AnySetOf(
+            # Current syntax: copy the app source from a stage location.
+            Sequence("FROM", Ref("StagePath")),
+            # Legacy syntax: point at a directory in a named internal stage.
+            Sequence(
+                "ROOT_LOCATION",
+                Ref("EqualsSegment"),
+                Ref("StagePath"),
+            ),
+            Sequence(
+                "MAIN_FILE",
+                Ref("EqualsSegment"),
                 Ref("QuotedLiteralSegment"),
             ),
-            optional=True,
-        ),
-        Ref("CommentEqualsClauseSegment", optional=True),
-        Sequence(
-            "TITLE",
-            Ref("EqualsSegment"),
-            Ref("QuotedLiteralSegment"),
+            Sequence(
+                "QUERY_WAREHOUSE",
+                Ref("EqualsSegment"),
+                OneOf(
+                    Ref("ObjectReferenceSegment"),
+                    Ref("QuotedLiteralSegment"),
+                ),
+            ),
+            Sequence(
+                "RUNTIME_NAME",
+                Ref("EqualsSegment"),
+                Ref("QuotedLiteralSegment"),
+            ),
+            Sequence(
+                "COMPUTE_POOL",
+                Ref("EqualsSegment"),
+                OneOf(
+                    Ref("ObjectReferenceSegment"),
+                    Ref("QuotedLiteralSegment"),
+                ),
+            ),
+            Ref("CommentEqualsClauseSegment"),
+            Sequence(
+                "TITLE",
+                Ref("EqualsSegment"),
+                Ref("QuotedLiteralSegment"),
+            ),
+            Sequence(
+                "IMPORTS",
+                Ref("EqualsSegment"),
+                Bracketed(Delimited(Ref("QuotedLiteralSegment"))),
+            ),
+            Ref("ExternalAccessIntegrationsEqualsSegment"),
+            Ref("SecretsEqualsSegment"),
             optional=True,
         ),
     )
@@ -10323,26 +10367,63 @@ class AlterStreamlitStatementSegment(BaseSegment):
         OneOf(
             Sequence(
                 "SET",
-                Sequence(
-                    "ROOT_LOCATION",
-                    Ref("EqualsSegment"),
-                    Ref("StagePath"),
-                ),
-                Sequence(
-                    "MAIN_FILE",
-                    Ref("EqualsSegment"),
-                    Ref("QuotedLiteralSegment"),
-                ),
-                Sequence(
-                    "QUERY_WAREHOUSE",
-                    Ref("EqualsSegment"),
-                    OneOf(
-                        Ref("ObjectReferenceSegment"),
+                AnySetOf(
+                    Sequence(
+                        "ROOT_LOCATION",
+                        Ref("EqualsSegment"),
+                        Ref("StagePath"),
+                    ),
+                    Sequence(
+                        "MAIN_FILE",
+                        Ref("EqualsSegment"),
                         Ref("QuotedLiteralSegment"),
                     ),
+                    Sequence(
+                        "QUERY_WAREHOUSE",
+                        Ref("EqualsSegment"),
+                        OneOf(
+                            Ref("ObjectReferenceSegment"),
+                            Ref("QuotedLiteralSegment"),
+                        ),
+                    ),
+                    Sequence(
+                        "RUNTIME_NAME",
+                        Ref("EqualsSegment"),
+                        Ref("QuotedLiteralSegment"),
+                    ),
+                    Sequence(
+                        "COMPUTE_POOL",
+                        Ref("EqualsSegment"),
+                        OneOf(
+                            Ref("ObjectReferenceSegment"),
+                            Ref("QuotedLiteralSegment"),
+                        ),
+                    ),
+                    Ref("CommentEqualsClauseSegment"),
+                    Sequence(
+                        "TITLE",
+                        Ref("EqualsSegment"),
+                        Ref("QuotedLiteralSegment"),
+                    ),
+                    Sequence(
+                        "IMPORTS",
+                        Ref("EqualsSegment"),
+                        Bracketed(Delimited(Ref("QuotedLiteralSegment"))),
+                    ),
+                    Ref("ExternalAccessIntegrationsEqualsSegment"),
+                    Ref("SecretsEqualsSegment"),
                     optional=True,
                 ),
-                Ref("CommentEqualsClauseSegment", optional=True),
+            ),
+            Sequence(
+                "UNSET",
+                Delimited(
+                    "SECRETS",
+                    "EXTERNAL_ACCESS_INTEGRATIONS",
+                    "QUERY_WAREHOUSE",
+                    "TITLE",
+                    "COMMENT",
+                ),
             ),
             Sequence("RENAME", "TO", Ref("ObjectReferenceSegment")),
         ),

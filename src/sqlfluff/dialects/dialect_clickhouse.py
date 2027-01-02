@@ -259,7 +259,8 @@ clickhouse_dialect.replace(
                 OneOf(
                     "ANTI",
                     "SEMI",
-                    OneOf("ANY", "ALL", optional=True),
+                    "ANY",
+                    "ALL",
                     "ASOF",
                     optional=True,
                 ),
@@ -270,7 +271,8 @@ clickhouse_dialect.replace(
                 OneOf(
                     "ANTI",
                     "SEMI",
-                    OneOf("ANY", "ALL", optional=True),
+                    "ANY",
+                    "ALL",
                     "ASOF",
                 ),
                 "LEFT",
@@ -282,7 +284,8 @@ clickhouse_dialect.replace(
                     "OUTER",
                     "ANTI",
                     "SEMI",
-                    OneOf("ANY", "ALL", optional=True),
+                    "ANY",
+                    "ALL",
                     optional=True,
                 ),
                 Ref.keyword("OUTER", optional=True),
@@ -292,7 +295,8 @@ clickhouse_dialect.replace(
                 OneOf(
                     "ANTI",
                     "SEMI",
-                    OneOf("ANY", "ALL", optional=True),
+                    "ANY",
+                    "ALL",
                     optional=True,
                 ),
                 "RIGHT",
@@ -309,24 +313,22 @@ clickhouse_dialect.replace(
         "USING",
         Conditional(Indent, indented_using_on=False),
         Delimited(
-            OneOf(
-                Bracketed(
-                    Delimited(Ref("SingleIdentifierGrammar")),
-                    parse_mode=ParseMode.GREEDY,
-                ),
+            Bracketed(
                 Delimited(Ref("SingleIdentifierGrammar")),
+                parse_mode=ParseMode.GREEDY,
             ),
+            Delimited(Ref("SingleIdentifierGrammar")),
         ),
         Conditional(Dedent, indented_using_on=False),
     ),
     ConditionalCrossJoinKeywordsGrammar=Nothing(),
     UnconditionalCrossJoinKeywordsGrammar=Sequence(
         Ref.keyword("GLOBAL", optional=True),
-        Ref.keyword("CROSS"),
+        "CROSS",
     ),
     HorizontalJoinKeywordsGrammar=Sequence(
         Ref.keyword("GLOBAL", optional=True),
-        Ref.keyword("PASTE"),
+        "PASTE",
     ),
     NaturalJoinKeywordsGrammar=Nothing(),
     JoinLikeClauseGrammar=Sequence(
@@ -391,12 +393,12 @@ clickhouse_dialect.replace(
     )
     .copy(
         insert=[
-            Ref.keyword("PREWHERE"),
-            Ref.keyword("SETTINGS"),
-            Ref.keyword("INTO"),
-            Ref.keyword("FORMAT"),
+            "PREWHERE",
+            "SETTINGS",
+            "INTO",
+            "FORMAT",
         ],
-        before=Ref.keyword("WHERE"),
+        before="WHERE",
     )
     .copy(
         insert=[Sequence("GROUP", "BY")],
@@ -405,11 +407,11 @@ clickhouse_dialect.replace(
     FromClauseTerminatorGrammar=ansi_dialect.get_grammar("FromClauseTerminatorGrammar")
     .copy(
         insert=[
-            Ref.keyword("PREWHERE"),
-            Ref.keyword("INTO"),
-            Ref.keyword("FORMAT"),
+            "PREWHERE",
+            "INTO",
+            "FORMAT",
         ],
-        before=Ref.keyword("WHERE"),
+        before="WHERE",
     )
     .copy(insert=[Ref("SettingsClauseSegment")]),
     DateTimeLiteralGrammar=Sequence(
@@ -419,7 +421,7 @@ clickhouse_dialect.replace(
     AlterTableDropColumnGrammar=Sequence(
         Ref("OnClusterClauseSegment", optional=True),
         "DROP",
-        Ref.keyword("COLUMN"),
+        "COLUMN",
         Ref("IfExistsGrammar", optional=True),
         Ref("SingleIdentifierGrammar"),
     ),
@@ -438,15 +440,16 @@ clickhouse_dialect.replace(
     # ClickHouse C-style ternary `cond ? then : else`; the lowest-precedence
     # operator, so the optional tail wraps the whole Expression_A condition.
     # https://clickhouse.com/docs/en/sql-reference/functions/conditional-functions#ternary-operator
-    Expression_A_Grammar=Sequence(
-        ansi_dialect.get_grammar("Expression_A_Grammar"),
-        Sequence(
-            Ref("QuestionMarkSegment"),
-            Ref("ExpressionSegment"),
-            Ref("ColonSegment"),
-            Ref("ExpressionSegment"),
-            optional=True,
-        ),
+    Expression_A_Grammar=ansi_dialect.get_grammar("Expression_A_Grammar").copy(
+        insert=[
+            Sequence(
+                Ref("QuestionMarkSegment"),
+                Ref("ExpressionSegment"),
+                Ref("ColonSegment"),
+                Ref("ExpressionSegment"),
+                optional=True,
+            ),
+        ],
     ),
     LikeGrammar=OneOf("LIKE", "ILIKE", "REGEXP"),
     LikeExpressionGrammar=Sequence(
@@ -921,7 +924,6 @@ class SettingsClauseSegment(BaseSegment):
                     Ref("QuotedLiteralSegment"),
                     Ref("BooleanLiteralGrammar"),
                 ),
-                optional=True,
             ),
         ),
         optional=True,
@@ -1256,10 +1258,8 @@ class BracketedArguments(ansi.BracketedArguments):
 
     match_grammar = Bracketed(
         Delimited(
-            OneOf(
-                # Dataypes like Nullable allow optional datatypes here.
-                Ref("DatatypeSegment"),
-            ),
+            # Dataypes like Nullable allow optional datatypes here.
+            Ref("DatatypeSegment"),
             # The brackets might be empty for some cases...
             optional=True,
         ),
@@ -1351,29 +1351,27 @@ class JSONArgumentsSegment(BaseSegment):
     type = "bracketed_arguments"
     match_grammar = Bracketed(
         Delimited(
-            OneOf(
-                # max_dynamic_paths=N / max_dynamic_types=N
-                Sequence(
-                    Ref("ParameterNameSegment"),
-                    Ref("EqualsSegment"),
-                    Ref("NumericLiteralSegment"),
-                ),
-                # SKIP path / SKIP REGEXP 'regexp'
-                Sequence(
-                    "SKIP",
-                    OneOf(
-                        Sequence(
-                            "REGEXP",
-                            Ref("QuotedLiteralSegment"),
-                        ),
-                        Ref("JSONPathSegment"),
+            # max_dynamic_paths=N / max_dynamic_types=N
+            Sequence(
+                Ref("ParameterNameSegment"),
+                Ref("EqualsSegment"),
+                Ref("NumericLiteralSegment"),
+            ),
+            # SKIP path / SKIP REGEXP 'regexp'
+            Sequence(
+                "SKIP",
+                OneOf(
+                    Sequence(
+                        "REGEXP",
+                        Ref("QuotedLiteralSegment"),
                     ),
-                ),
-                # Typed-path hint: some.path Type
-                Sequence(
                     Ref("JSONPathSegment"),
-                    Ref("DatatypeSegment"),
                 ),
+            ),
+            # Typed-path hint: some.path Type
+            Sequence(
+                Ref("JSONPathSegment"),
+                Ref("DatatypeSegment"),
             ),
         )
     )
@@ -1467,14 +1465,6 @@ class DatatypeSegment(BaseSegment):
         Ref("TupleTypeSegment"),
         Ref("DatatypeIdentifierSegment"),
         Ref("NumericLiteralSegment"),
-        Sequence(
-            StringParser("DATETIME64", CodeSegment, type="data_type_identifier"),
-            Ref("DateTime64ArgumentsSegment", optional=True),
-        ),
-        Sequence(
-            StringParser("ARRAY", CodeSegment, type="data_type_identifier"),
-            Ref("BracketedArguments"),
-        ),
     )
 
 
@@ -1493,18 +1483,16 @@ class TupleTypeSchemaSegment(BaseSegment):
     type = "tuple_type_schema"
     match_grammar = Bracketed(
         Delimited(
-            OneOf(
-                # Named tuple element: name Type
-                Sequence(
-                    OneOf(
-                        Ref("SingleIdentifierGrammar"),
-                        Ref("QuotedIdentifierSegment"),
-                    ),
-                    Ref("DatatypeSegment"),
+            # Named tuple element: name Type
+            Sequence(
+                OneOf(
+                    Ref("SingleIdentifierGrammar"),
+                    Ref("QuotedIdentifierSegment"),
                 ),
-                # Regular tuple element: just Type
                 Ref("DatatypeSegment"),
             ),
+            # Regular tuple element: just Type
+            Ref("DatatypeSegment"),
             bracket_pairs_set="bracket_pairs",
         ),
         bracket_pairs_set="bracket_pairs",
@@ -1718,16 +1706,14 @@ class TableEngineFunctionSegment(BaseSegment):
 
     type = "table_engine_function"
     match_grammar: Matchable = Sequence(
-        Sequence(
-            Ref(
-                "FunctionNameSegment",
-                exclude=OneOf(
-                    Ref("DatePartFunctionNameSegment"),
-                    Ref("ValuesClauseSegment"),
-                ),
+        Ref(
+            "FunctionNameSegment",
+            exclude=OneOf(
+                Ref("DatePartFunctionNameSegment"),
+                Ref("ValuesClauseSegment"),
             ),
-            Ref("FunctionContentsSegment", optional=True),
         ),
+        Ref("FunctionContentsSegment", optional=True),
     )
 
 
@@ -1754,28 +1740,26 @@ class TableEngineSegment(BaseSegment):
     match_grammar = Sequence(
         "ENGINE",
         Ref("EqualsSegment", optional=True),
-        Sequence(
-            Ref("TableEngineFunctionSegment"),
-            AnySetOf(
-                Ref("MergeTreesOrderByClauseSegment"),
-                Sequence(
-                    "PARTITION",
-                    "BY",
-                    Ref("ExpressionSegment"),
-                ),
-                Sequence(
-                    "PRIMARY",
-                    "KEY",
-                    Ref("ExpressionSegment"),
-                ),
-                Sequence(
-                    "SAMPLE",
-                    "BY",
-                    Ref("ExpressionSegment"),
-                ),
+        Ref("TableEngineFunctionSegment"),
+        AnySetOf(
+            Ref("MergeTreesOrderByClauseSegment"),
+            Sequence(
+                "PARTITION",
+                "BY",
+                Ref("ExpressionSegment"),
             ),
-            Ref("SettingsClauseSegment", optional=True),
+            Sequence(
+                "PRIMARY",
+                "KEY",
+                Ref("ExpressionSegment"),
+            ),
+            Sequence(
+                "SAMPLE",
+                "BY",
+                Ref("ExpressionSegment"),
+            ),
         ),
+        Ref("SettingsClauseSegment", optional=True),
     )
 
 
@@ -1787,19 +1771,17 @@ class DatabaseEngineFunctionSegment(BaseSegment):
 
     type = "engine_function"
     match_grammar: Matchable = Sequence(
-        Sequence(
-            OneOf(
-                "ATOMIC",
-                "MYSQL",
-                "MATERIALIZEDMYSQL",
-                "LAZY",
-                "POSTGRESQL",
-                "MATERIALIZEDPOSTGRESQL",
-                "REPLICATED",
-                "SQLITE",
-            ),
-            Ref("FunctionContentsSegment", optional=True),
+        OneOf(
+            "ATOMIC",
+            "MYSQL",
+            "MATERIALIZEDMYSQL",
+            "LAZY",
+            "POSTGRESQL",
+            "MATERIALIZEDPOSTGRESQL",
+            "REPLICATED",
+            "SQLITE",
         ),
+        Ref("FunctionContentsSegment", optional=True),
     )
 
 
@@ -1811,31 +1793,26 @@ class DatabaseEngineSegment(BaseSegment):
     match_grammar = Sequence(
         "ENGINE",
         Ref("EqualsSegment"),
-        Sequence(
-            Ref("DatabaseEngineFunctionSegment"),
-            AnySetOf(
-                Ref("MergeTreesOrderByClauseSegment"),
-                Sequence(
-                    "PARTITION",
-                    "BY",
-                    Ref("ExpressionSegment"),
-                    optional=True,
-                ),
-                Sequence(
-                    "PRIMARY",
-                    "KEY",
-                    Ref("ExpressionSegment"),
-                    optional=True,
-                ),
-                Sequence(
-                    "SAMPLE",
-                    "BY",
-                    Ref("ExpressionSegment"),
-                    optional=True,
-                ),
+        Ref("DatabaseEngineFunctionSegment"),
+        AnySetOf(
+            Ref("MergeTreesOrderByClauseSegment"),
+            Sequence(
+                "PARTITION",
+                "BY",
+                Ref("ExpressionSegment"),
             ),
-            Ref("SettingsClauseSegment", optional=True),
+            Sequence(
+                "PRIMARY",
+                "KEY",
+                Ref("ExpressionSegment"),
+            ),
+            Sequence(
+                "SAMPLE",
+                "BY",
+                Ref("ExpressionSegment"),
+            ),
         ),
+        Ref("SettingsClauseSegment", optional=True),
     )
 
 
@@ -1933,7 +1910,6 @@ class ColumnConstraintSegment(BaseSegment):
                 Sequence(
                     "CODEC",
                     Ref("FunctionContentsGrammar"),
-                    optional=True,
                 ),
                 Ref("ColumnTTLSegment"),
             ),
@@ -1975,9 +1951,9 @@ class CreateDatabaseStatementSegment(ansi.CreateDatabaseStatementSegment):
         Ref("IfNotExistsGrammar", optional=True),
         Ref("DatabaseReferenceSegment"),
         AnySetOf(
-            Ref("OnClusterClauseSegment", optional=True),
-            Ref("DatabaseEngineSegment", optional=True),
-            Ref("CommentClauseSegment", optional=True),
+            Ref("OnClusterClauseSegment"),
+            Ref("DatabaseEngineSegment"),
+            Ref("CommentClauseSegment"),
         ),
         AnyNumberOf(
             "TABLE",
@@ -1989,7 +1965,6 @@ class CreateDatabaseStatementSegment(ansi.CreateDatabaseStatementSegment):
                     Ref("ColumnDefinitionSegment"),
                     Ref("ColumnConstraintSegment"),
                 ),
-                optional=True,
             ),
             optional=True,
         ),
@@ -2082,12 +2057,10 @@ class CreateTableStatementSegment(ansi.CreateTableStatementSegment):
                 Sequence(
                     Bracketed(
                         Delimited(
-                            OneOf(
-                                Ref("TableConstraintSegment"),
-                                Ref("ColumnDefinitionSegment"),
-                                Ref("ColumnConstraintSegment"),
-                                Ref("ProjectionDefinitionSegment"),
-                            ),
+                            Ref("TableConstraintSegment"),
+                            Ref("ColumnDefinitionSegment"),
+                            Ref("ColumnConstraintSegment"),
+                            Ref("ProjectionDefinitionSegment"),
                         ),
                         # Column definition may be missing if using AS SELECT
                         optional=True,
@@ -2153,12 +2126,10 @@ class CreateTableStatementSegment(ansi.CreateTableStatementSegment):
                 Sequence(
                     Bracketed(
                         Delimited(
-                            OneOf(
-                                Ref("TableConstraintSegment"),
-                                Ref("ColumnDefinitionSegment"),
-                                Ref("ColumnConstraintSegment"),
-                                Ref("ProjectionDefinitionSegment"),
-                            ),
+                            Ref("TableConstraintSegment"),
+                            Ref("ColumnDefinitionSegment"),
+                            Ref("ColumnConstraintSegment"),
+                            Ref("ProjectionDefinitionSegment"),
                         ),
                         # Column definition may be missing if using AS SELECT
                         optional=True,
@@ -2441,7 +2412,6 @@ class CreateDictionaryStatementSegment(BaseSegment):
             "MAX",
             Ref("SingleIdentifierGrammar"),
         ),
-        optional=True,
     )
     _dictionary_settings_clause = Sequence(
         "SETTINGS",
@@ -2459,7 +2429,6 @@ class CreateDictionaryStatementSegment(BaseSegment):
                 ),
             ),
         ),
-        optional=True,
     )
     _dictionary_mandatory_clauses = (
         _dictionary_source_clause,
@@ -3164,9 +3133,7 @@ class CreateQuotaStatementSegment(BaseSegment):
             OneOf("KEYED", "KEY"),
             "BY",
             # user_name, ip_address, client_key, client_key,user_name, ...
-            Delimited(
-                OneOf(Ref("NakedIdentifierSegment"), Ref("QuotedLiteralSegment"))
-            ),
+            Delimited(Ref("NakedIdentifierSegment"), Ref("QuotedLiteralSegment")),
         ),
         Sequence(
             OneOf("IPV4_PREFIX_BITS", "IPV6_PREFIX_BITS"),
@@ -3664,7 +3631,7 @@ class SystemModelSegment(BaseSegment):
             Sequence(
                 "MODEL",
                 AnySetOf(
-                    Ref("OnClusterClauseSegment", optional=True),
+                    Ref("OnClusterClauseSegment"),
                     Ref("PathSegment"),
                 ),
             ),
@@ -3899,7 +3866,7 @@ class ProjectionDefinitionStatementSettingsClauseSegment(SettingsClauseSegment):
         "SETTINGS",
         # Brackets are needed for settings in projections
         Bracketed(
-            SettingsClauseSegment.match_grammar.copy(remove=[Ref.keyword("SETTINGS")]),
+            SettingsClauseSegment.match_grammar.copy(remove=["SETTINGS"]),
         ),
     )
 
@@ -3915,7 +3882,7 @@ class ProjectionDefinitionCreateHypotheticalProjectionSegment(
         insert=[Ref("IfNotExistsGrammar", optional=True)],
         before=Ref("SingleIdentifierGrammar"),
     ).copy(
-        insert=[Sequence("ON", Ref("TableReferenceSegment"))],
+        insert=["ON", Ref("TableReferenceSegment")],
         before=Ref("ProjectionBodySegment"),
     )
 
@@ -4017,10 +3984,8 @@ class AlterTableStatementSegment(BaseSegment):
                                     "CODEC",
                                     Bracketed(
                                         Delimited(
-                                            OneOf(
-                                                Ref("FunctionSegment"),
-                                                Ref("SingleIdentifierGrammar"),
-                                            ),
+                                            Ref("FunctionSegment"),
+                                            Ref("SingleIdentifierGrammar"),
                                         ),
                                     ),
                                     optional=True,
@@ -4117,10 +4082,8 @@ class AlterTableStatementSegment(BaseSegment):
                                     "CODEC",
                                     Bracketed(
                                         Delimited(
-                                            OneOf(
-                                                Ref("FunctionSegment"),
-                                                Ref("SingleIdentifierGrammar"),
-                                            ),
+                                            Ref("FunctionSegment"),
+                                            Ref("SingleIdentifierGrammar"),
                                             delimiter=Ref("CommaSegment"),
                                         ),
                                     ),
@@ -4149,10 +4112,8 @@ class AlterTableStatementSegment(BaseSegment):
                                     "CODEC",
                                     Bracketed(
                                         Delimited(
-                                            OneOf(
-                                                Ref("FunctionSegment"),
-                                                Ref("SingleIdentifierGrammar"),
-                                            ),
+                                            Ref("FunctionSegment"),
+                                            Ref("SingleIdentifierGrammar"),
                                             delimiter=Ref("CommaSegment"),
                                         ),
                                     ),
@@ -4688,12 +4649,28 @@ class CheckGrantStatementSegment(BaseSegment):
 
 
 class SetStatementSegment(BaseSegment):
-    """A `SET` statement, for settings and query parameters.
+    """A `SET` statement, for settings, query parameters and roles.
 
     https://clickhouse.com/docs/sql-reference/statements/set
+    https://clickhouse.com/docs/sql-reference/statements/set-role
     """
 
     type = "set_statement"
+
+    # {NONE | role [, ...] | ALL | ALL EXCEPT role [, ...]}
+    _role_list = OneOf(
+        "NONE",
+        Sequence(
+            "ALL",
+            Sequence(
+                "EXCEPT",
+                Delimited(Ref("RoleReferenceSegment")),
+                optional=True,
+            ),
+        ),
+        Delimited(Ref("RoleReferenceSegment")),
+    )
+
     match_grammar: Matchable = Sequence(
         "SET",
         OneOf(
@@ -4703,6 +4680,29 @@ class SetStatementSegment(BaseSegment):
                 "ZONE",
                 Ref("EqualsSegment", optional=True),
                 Ref("QuotedLiteralSegment"),
+            ),
+            # SET ROLE {DEFAULT | NONE | role [, ...] | ALL | ALL EXCEPT role [, ...]}
+            Sequence(
+                "ROLE",
+                OneOf(
+                    "DEFAULT",
+                    _role_list,
+                ),
+            ),
+            # SET DEFAULT ROLE [ON CLUSTER cluster] {NONE | role [, ...] | ALL |
+            # ALL EXCEPT role [, ...]} TO {user | CURRENT_USER} [, ...]
+            # [ON CLUSTER cluster]
+            Sequence(
+                "DEFAULT",
+                "ROLE",
+                Ref("OnClusterClauseSegment", optional=True),
+                _role_list,
+                "TO",
+                Delimited(
+                    "CURRENT_USER",
+                    Ref("RoleReferenceSegment"),
+                ),
+                Ref("OnClusterClauseSegment", optional=True),
             ),
             # SET name [= {value | DEFAULT}] [, ...], where a name alone means
             # `= 1`. A `param_` name sets a query parameter.
@@ -4747,7 +4747,6 @@ class StatementSegment(ansi.StatementSegment):
 
     match_grammar = ansi.StatementSegment.match_grammar.copy(
         insert=[
-            Ref("CreateUserStatementSegment"),
             Ref("AlterUserStatementSegment"),
             Ref("CreateRowPolicyStatementSegment"),
             Ref("AlterRowPolicyStatementSegment"),
@@ -4769,7 +4768,6 @@ class StatementSegment(ansi.StatementSegment):
             Ref("DropResourceStatementSegment"),
             Ref("SystemStatementSegment"),
             Ref("RenameStatementSegment"),
-            Ref("AlterTableStatementSegment"),
             Ref("ExchangeTablesStatementSegment"),
             Ref("ExchangeDictionariesStatementSegment"),
             Ref("TruncateDatabaseStatementSegment"),
@@ -4911,47 +4909,43 @@ class ColumnDefinitionSegment(BaseSegment):
         ),
         Ref("DatatypeSegment"),
         AnyNumberOf(
-            OneOf(
-                # DEFAULT expression
-                Sequence(
-                    "DEFAULT",
-                    OneOf(
-                        Ref("LiteralGrammar"),
-                        Ref("FunctionSegment"),
-                        Ref("ExpressionSegment"),
-                    ),
-                ),
-                # ALIAS expression
-                Sequence(
-                    "ALIAS",
+            # DEFAULT expression
+            Sequence(
+                "DEFAULT",
+                OneOf(
+                    Ref("LiteralGrammar"),
+                    Ref("FunctionSegment"),
                     Ref("ExpressionSegment"),
                 ),
-                # MATERIALIZED expression
-                Sequence(
-                    "MATERIALIZED",
-                    Ref("ExpressionSegment"),
-                ),
-                # CODEC(...)
-                Sequence(
-                    "CODEC",
-                    Bracketed(
-                        Delimited(
-                            OneOf(
-                                Ref("FunctionSegment"),
-                                Ref("SingleIdentifierGrammar"),
-                            ),
-                            delimiter=Ref("CommaSegment"),
-                        ),
-                    ),
-                ),
-                # COMMENT 'text'
-                Sequence(
-                    "COMMENT",
-                    Ref("QuotedLiteralSegment"),
-                ),
-                # Column constraint
-                Ref("ColumnConstraintSegment"),
             ),
+            # ALIAS expression
+            Sequence(
+                "ALIAS",
+                Ref("ExpressionSegment"),
+            ),
+            # MATERIALIZED expression
+            Sequence(
+                "MATERIALIZED",
+                Ref("ExpressionSegment"),
+            ),
+            # CODEC(...)
+            Sequence(
+                "CODEC",
+                Bracketed(
+                    Delimited(
+                        Ref("FunctionSegment"),
+                        Ref("SingleIdentifierGrammar"),
+                        delimiter=Ref("CommaSegment"),
+                    ),
+                ),
+            ),
+            # COMMENT 'text'
+            Sequence(
+                "COMMENT",
+                Ref("QuotedLiteralSegment"),
+            ),
+            # Column constraint
+            Ref("ColumnConstraintSegment"),
             optional=True,
         ),
     )

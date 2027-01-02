@@ -36,7 +36,10 @@ impala_dialect.replace(
     DivideSegment=OneOf(
         StringParser("DIV", BinaryOperatorSegment),
         StringParser("/", BinaryOperatorSegment),
-    )
+    ),
+    NonWithNonSelectableGrammar=hive_dialect.get_grammar(
+        "NonWithNonSelectableGrammar"
+    ).copy(insert=[Ref("UpsertStatementSegment")]),
 )
 
 
@@ -86,6 +89,7 @@ class StatementSegment(hive.StatementSegment):
             Ref("InsertStatementSegment"),
             Ref("InvalidateMetadataStatementSegment"),
             Ref("RefreshStatementSegment"),
+            Ref("UpsertStatementSegment"),
         ]
     )
 
@@ -304,6 +308,37 @@ class InsertStatementSegment(BaseSegment):
                 ),
             ),
         ),
+    )
+
+
+class UpsertStatementSegment(InsertStatementSegment):
+    """An `UPSERT` statement.
+
+    Full Apache Impala `UPSERT` reference here:
+    https://impala.apache.org/docs/build/html/topics/impala_upsert.html
+
+    Like `INSERT`, this writes the selected values by position. Inheriting from
+    `InsertStatementSegment` means rules which treat `insert_statement` as order
+    sensitive (e.g. ST06) also apply here.
+    """
+
+    type = "upsert_statement"
+
+    _hint_clause = Bracketed(
+        OneOf("SHUFFLE", "NOSHUFFLE"), bracket_type="square", optional=True
+    )
+
+    match_grammar = Sequence(
+        "UPSERT",
+        _hint_clause,
+        "INTO",
+        Ref.keyword("TABLE", optional=True),
+        Indent,
+        Ref("TableReferenceSegment"),
+        Ref("BracketedColumnReferenceListGrammar", optional=True),
+        Dedent,
+        _hint_clause,
+        Ref("SelectableGrammar"),
     )
 
 

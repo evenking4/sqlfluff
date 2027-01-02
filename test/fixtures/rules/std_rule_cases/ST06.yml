@@ -173,6 +173,21 @@ test_pass_update_set_column_list_sqlite:
     core:
       dialect: sqlite
 
+test_pass_upsert_select_impala:
+  pass_str: |
+    UPSERT INTO t (a, b) SELECT max(w), x FROM s GROUP BY x;
+  configs:
+    core:
+      dialect: impala
+
+test_pass_cte_before_upsert_impala:
+  pass_str: |
+    WITH c AS (SELECT w, x FROM s)
+    UPSERT INTO t SELECT max(w), x FROM c GROUP BY x;
+  configs:
+    core:
+      dialect: impala
+
 test_pass_set_variables_bigquery:
   pass_str: |
     SET (a, b) = (SELECT AS STRUCT max(w), x FROM s GROUP BY x);

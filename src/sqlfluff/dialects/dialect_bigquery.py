@@ -813,6 +813,7 @@ class StatementSegment(ansi.StatementSegment):
             Ref("SetStatementSegment"),
             Ref("ExportTableMetadataStatementSegment"),
             Ref("ExportStatementSegment"),
+            Ref("ExportModelStatementSegment"),
             Ref("LoadDataStatementSegment"),
             Ref("CreateExternalTableStatementSegment"),
             Ref("CreateSnapshotTableStatementSegment"),
@@ -3336,6 +3337,38 @@ class ExportStatementSegment(BaseSegment):
     )
 
 
+class ExportModelStatementSegment(BaseSegment):
+    """`EXPORT MODEL` statement.
+
+    https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/bigqueryml-syntax-export-model
+    """
+
+    type = "export_model_statement"
+    match_grammar: Matchable = Sequence(
+        "EXPORT",
+        "MODEL",
+        Ref("ModelReferenceSegment"),
+        Sequence(
+            "OPTIONS",
+            Bracketed(
+                Delimited(
+                    Sequence(
+                        StringParser("uri", CodeSegment, type="export_option"),
+                        Ref("EqualsSegment"),
+                        Ref("QuotedLiteralSegment"),
+                    ),
+                    Sequence(
+                        StringParser("trial_id", CodeSegment, type="export_option"),
+                        Ref("EqualsSegment"),
+                        Ref("NumericLiteralSegment"),
+                    ),
+                )
+            ),
+            optional=True,
+        ),
+    )
+
+
 class ExportTableMetadataStatementSegment(BaseSegment):
     """`EXPORT TABLE METADATA` statement.
 
@@ -3741,7 +3774,7 @@ class CreateRowAccessPolicyStatementSegment(BaseSegment):
 
 
 class DropRowAccessPolicyStatementSegment(BaseSegment):
-    """A `DROP ROW ACCESS POLICY` statement.
+    """A `DROP ROW ACCESS POLICY` or `DROP ALL ROW ACCESS POLICIES` statement.
 
     https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#drop_row_access_policy_statement
     """
@@ -3750,11 +3783,16 @@ class DropRowAccessPolicyStatementSegment(BaseSegment):
 
     match_grammar: Matchable = Sequence(
         "DROP",
-        "ROW",
-        "ACCESS",
-        "POLICY",
-        Ref("IfExistsGrammar", optional=True),
-        Ref("NakedIdentifierSegment"),
+        OneOf(
+            Sequence(
+                "ROW",
+                "ACCESS",
+                "POLICY",
+                Ref("IfExistsGrammar", optional=True),
+                Ref("NakedIdentifierSegment"),
+            ),
+            Sequence("ALL", "ROW", "ACCESS", "POLICIES"),
+        ),
         "ON",
         Ref("TableReferenceSegment"),
     )
