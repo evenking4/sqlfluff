@@ -4,6 +4,12 @@ ALTER INDEX distributors SET TABLESPACE fasttablespace;
 
 ALTER INDEX distributors SET (fillfactor = 75);
 
+ALTER INDEX title_idx SET (deduplicate_items = off);
+
+ALTER INDEX IF EXISTS public.docs_gin SET (fastupdate = on);
+
+ALTER INDEX locations_gist SET (buffering = auto, fillfactor = 80);
+
 ALTER INDEX coord_idx ALTER COLUMN 3 SET STATISTICS 1000;
 
 ALTER INDEX IF EXISTS foo ATTACH PARTITION bar;

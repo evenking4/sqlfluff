@@ -3,7 +3,7 @@
 # computed by SQLFluff when running the tests. Please run
 # `python test/generate_parse_fixture_yml.py`  to generate them after adding or
 # altering SQL files.
-_hash: 5cf064cb4d9880172559d9988a04e7ea296d8329e620aeb900c6237cf9ba5ee3
+_hash: c5a71843b3b374cb89e6764f200d2c96d10b2e741352be8779c5a30ec4c673c9
 file:
 - statement:
     alter_index_statement:
@@ -41,6 +41,60 @@ file:
           raw_comparison_operator: '='
         numeric_literal: '75'
         end_bracket: )
+- statement_terminator: ;
+- statement:
+    alter_index_statement:
+    - keyword: ALTER
+    - keyword: INDEX
+    - index_reference:
+        naked_identifier: title_idx
+    - keyword: SET
+    - bracketed:
+        start_bracket: (
+        parameter: deduplicate_items
+        comparison_operator:
+          raw_comparison_operator: '='
+        properties_naked_identifier: 'off'
+        end_bracket: )
+- statement_terminator: ;
+- statement:
+    alter_index_statement:
+    - keyword: ALTER
+    - keyword: INDEX
+    - keyword: IF
+    - keyword: EXISTS
+    - index_reference:
+      - naked_identifier: public
+      - dot: .
+      - naked_identifier: docs_gin
+    - keyword: SET
+    - bracketed:
+        start_bracket: (
+        parameter: fastupdate
+        comparison_operator:
+          raw_comparison_operator: '='
+        properties_naked_identifier: 'on'
+        end_bracket: )
+- statement_terminator: ;
+- statement:
+    alter_index_statement:
+    - keyword: ALTER
+    - keyword: INDEX
+    - index_reference:
+        naked_identifier: locations_gist
+    - keyword: SET
+    - bracketed:
+      - start_bracket: (
+      - parameter: buffering
+      - comparison_operator:
+          raw_comparison_operator: '='
+      - properties_naked_identifier: auto
+      - comma: ','
+      - parameter: fillfactor
+      - comparison_operator:
+          raw_comparison_operator: '='
+      - numeric_literal: '80'
+      - end_bracket: )
 - statement_terminator: ;
 - statement:
     alter_index_statement:

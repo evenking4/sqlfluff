@@ -5904,7 +5904,7 @@ class CreateIndexStatementSegment(ansi.CreateIndexStatementSegment):
 class AlterIndexStatementSegment(BaseSegment):
     """An ALTER INDEX segment.
 
-    As per https://www.postgresql.org/docs/14/sql-alterindex.html
+    As per https://www.postgresql.org/docs/current/sql-alterindex.html
     """
 
     type = "alter_index_statement"
@@ -5935,7 +5935,7 @@ class AlterIndexStatementSegment(BaseSegment):
                                     Ref("ParameterNameSegment"),
                                     Sequence(
                                         Ref("EqualsSegment"),
-                                        Ref("LiteralGrammar"),
+                                        Ref("DefinitionArgumentValueGrammar"),
                                         optional=True,
                                     ),
                                 )
