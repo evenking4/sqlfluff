@@ -1,0 +1,53 @@
+# YML test files are auto-generated from SQL files and should not be edited by
+# hand. To help enforce this, the "hash" field in the file must match a hash
+# computed by SQLFluff when running the tests. Please run
+# `python test/generate_parse_fixture_yml.py`  to generate them after adding or
+# altering SQL files.
+_hash: 463833a1a8be08b4a47cf93d890d2220ace53597e4d4200abbdebea2382796d8
+file:
+- statement:
+    export_model_statement:
+    - keyword: EXPORT
+    - keyword: MODEL
+    - model_reference:
+      - naked_identifier: mydataset
+      - dot: .
+      - naked_identifier: mymodel
+- statement_terminator: ;
+- statement:
+    export_model_statement:
+    - keyword: EXPORT
+    - keyword: MODEL
+    - model_reference:
+      - naked_identifier: mydataset
+      - dot: .
+      - naked_identifier: mymodel
+    - keyword: OPTIONS
+    - bracketed:
+        start_bracket: (
+        export_option: URI
+        comparison_operator:
+          raw_comparison_operator: '='
+        quoted_literal: "'gs://bucket/path'"
+        end_bracket: )
+- statement_terminator: ;
+- statement:
+    export_model_statement:
+    - keyword: EXPORT
+    - keyword: MODEL
+    - model_reference:
+        quoted_identifier: '`myproject.mydataset.mymodel`'
+    - keyword: OPTIONS
+    - bracketed:
+      - start_bracket: (
+      - export_option: URI
+      - comparison_operator:
+          raw_comparison_operator: '='
+      - quoted_literal: "'gs://bucket/path'"
+      - comma: ','
+      - export_option: TRIAL_ID
+      - comparison_operator:
+          raw_comparison_operator: '='
+      - numeric_literal: '12'
+      - end_bracket: )
+- statement_terminator: ;
