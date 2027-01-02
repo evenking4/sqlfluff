@@ -516,18 +516,16 @@ class FromUnpivotExpressionSegment(BaseSegment):
             optional=True,
         ),
         Bracketed(
-            Sequence(
-                Ref("ColumnReferenceSegment"),
-                "FOR",
-                Ref("ColumnReferenceSegment"),
-                "IN",
-                Bracketed(
-                    Delimited(
-                        Sequence(
-                            Ref("ColumnReferenceSegment"),
-                            Ref("AliasExpressionSegment", optional=True),
-                        )
-                    ),
+            Ref("ColumnReferenceSegment"),
+            "FOR",
+            Ref("ColumnReferenceSegment"),
+            "IN",
+            Bracketed(
+                Delimited(
+                    Sequence(
+                        Ref("ColumnReferenceSegment"),
+                        Ref("AliasExpressionSegment", optional=True),
+                    )
                 ),
             ),
         ),
@@ -546,18 +544,16 @@ class FromPivotExpressionSegment(BaseSegment):
     match_grammar = Sequence(
         "PIVOT",
         Bracketed(
-            Sequence(
-                OptionallyBracketed(Ref("FunctionSegment")),
-                Ref("AliasExpressionSegment", optional=True),
-                "FOR",
-                Ref("ColumnReferenceSegment"),
-                "IN",
-                Bracketed(
-                    Delimited(
-                        Sequence(
-                            Ref("ExpressionSegment"),
-                            Ref("AliasExpressionSegment", optional=True),
-                        ),
+            OptionallyBracketed(Ref("FunctionSegment")),
+            Ref("AliasExpressionSegment", optional=True),
+            "FOR",
+            Ref("ColumnReferenceSegment"),
+            "IN",
+            Bracketed(
+                Delimited(
+                    Sequence(
+                        Ref("ExpressionSegment"),
+                        Ref("AliasExpressionSegment", optional=True),
                     ),
                 ),
             ),
@@ -573,7 +569,8 @@ class DateTimeTypeIdentifier(BaseSegment):
         "DATE",
         "DATETIME",
         Ref("TimeWithTZGrammar"),
-        OneOf("TIMETZ", "TIMESTAMPTZ"),
+        "TIMETZ",
+        "TIMESTAMPTZ",
         # INTERVAL types are not Datetime types under Redshift:
         # https://docs.aws.amazon.com/redshift/latest/dg/r_Datetime_types.html
     )
@@ -588,12 +585,10 @@ class BracketedArguments(ansi.BracketedArguments):
     match_grammar = Bracketed(
         # The brackets might be empty for some cases...
         Delimited(
-            OneOf(
-                Ref("LiteralGrammar"),
-                # In redshift, character types offer on optional MAX
-                # keyword in their parameters.
-                "MAX",
-            ),
+            Ref("LiteralGrammar"),
+            # In redshift, character types offer on optional MAX
+            # keyword in their parameters.
+            "MAX",
             optional=True,
         ),
     )
@@ -628,26 +623,25 @@ class DatatypeSegment(BaseSegment):
             Ref("BracketedArguments", optional=True),
         ),
         # character types
-        OneOf(
-            Sequence(
-                OneOf(
-                    "CHAR",
-                    "CHARACTER",
-                    "NCHAR",
-                    "VARCHAR",
-                    Sequence("CHARACTER", "VARYING"),
-                    "NVARCHAR",
-                ),
-                Ref("BracketedArguments", optional=True),
+        Sequence(
+            OneOf(
+                "CHAR",
+                "CHARACTER",
+                "NCHAR",
+                "VARCHAR",
+                Sequence("CHARACTER", "VARYING"),
+                "NVARCHAR",
             ),
-            "BPCHAR",
-            "TEXT",
+            Ref("BracketedArguments", optional=True),
         ),
+        "BPCHAR",
+        "TEXT",
         Ref("DateTimeTypeIdentifier"),
         # INTERVAL is a data type *only* for conversion operations
         "INTERVAL",
         # boolean types
-        OneOf("BOOLEAN", "BOOL"),
+        "BOOLEAN",
+        "BOOL",
         # hllsketch type
         "HLLSKETCH",
         # super type
@@ -766,12 +760,10 @@ class AuthorizationSegment(BaseSegment):
         Sequence(
             "KMS_KEY_ID",
             Ref("QuotedLiteralSegment"),
-            optional=True,
         ),
         Sequence(
             "MASTER_SYMMETRIC_KEY",
             Ref("QuotedLiteralSegment"),
-            optional=True,
         ),
     )
 
@@ -853,25 +845,14 @@ class AlterTableActionSegment(BaseSegment):
         Sequence(
             "OWNER",
             "TO",
-            OneOf(
-                OneOf(Ref("ParameterNameSegment"), Ref("QuotedIdentifierSegment")),
-            ),
+            OneOf(Ref("ParameterNameSegment"), Ref("QuotedIdentifierSegment")),
         ),
         Sequence(
             "RENAME",
             "TO",
-            OneOf(
-                OneOf(Ref("ParameterNameSegment"), Ref("QuotedIdentifierSegment")),
-            ),
+            OneOf(Ref("ParameterNameSegment"), Ref("QuotedIdentifierSegment")),
         ),
-        Sequence(
-            "RENAME",
-            "COLUMN",
-            "TO",
-            OneOf(
-                Ref("ColumnReferenceSegment"),
-            ),
-        ),
+        Sequence("RENAME", "COLUMN", "TO", Ref("ColumnReferenceSegment")),
         Sequence(
             "ALTER",
             Ref.keyword("COLUMN", optional=True),
@@ -982,8 +963,8 @@ class TableAttributeSegment(BaseSegment):
     type = "table_constraint"
 
     match_grammar = AnySetOf(
-        Sequence("DISTSTYLE", OneOf("AUTO", "EVEN", "KEY", "ALL"), optional=True),
-        Sequence("DISTKEY", Bracketed(Ref("ColumnReferenceSegment")), optional=True),
+        Sequence("DISTSTYLE", OneOf("AUTO", "EVEN", "KEY", "ALL")),
+        Sequence("DISTKEY", Bracketed(Ref("ColumnReferenceSegment"))),
         OneOf(
             Sequence(
                 OneOf("COMPOUND", "INTERLEAVED", optional=True),
@@ -991,9 +972,8 @@ class TableAttributeSegment(BaseSegment):
                 Bracketed(Delimited(Ref("ColumnReferenceSegment"))),
             ),
             Sequence("SORTKEY", "AUTO"),
-            optional=True,
         ),
-        Sequence("ENCODE", "AUTO", optional=True),
+        Sequence("ENCODE", "AUTO"),
     )
 
 
@@ -1060,22 +1040,20 @@ class CreateTableStatementSegment(BaseSegment):
         Bracketed(
             Delimited(
                 # Columns and comment syntax:
-                OneOf(
-                    Sequence(
-                        Ref("ColumnReferenceSegment"),
-                        Ref("DatatypeSegment"),
-                        AnyNumberOf(
-                            Ref("ColumnAttributeSegment"),
-                            Ref("ColumnConstraintSegment"),
-                            optional=True,
-                        ),
+                Sequence(
+                    Ref("ColumnReferenceSegment"),
+                    Ref("DatatypeSegment"),
+                    AnyNumberOf(
+                        Ref("ColumnAttributeSegment"),
+                        Ref("ColumnConstraintSegment"),
+                        optional=True,
                     ),
-                    Ref("TableConstraintSegment"),
-                    Sequence(
-                        "LIKE",
-                        Ref("TableReferenceSegment"),
-                        AnyNumberOf(Ref("LikeOptionSegment"), optional=True),
-                    ),
+                ),
+                Ref("TableConstraintSegment"),
+                Sequence(
+                    "LIKE",
+                    Ref("TableReferenceSegment"),
+                    AnyNumberOf(Ref("LikeOptionSegment"), optional=True),
                 ),
             )
         ),
@@ -1140,13 +1118,11 @@ class CreateModelStatementSegment(BaseSegment):
             Ref("ColumnReferenceSegment"),
             optional=True,
         ),
-        Sequence(
-            "FUNCTION",
-            Ref("ObjectReferenceSegment"),
-            Bracketed(
-                Delimited(Ref("DatatypeSegment")),
-                optional=True,
-            ),
+        "FUNCTION",
+        Ref("ObjectReferenceSegment"),
+        Bracketed(
+            Delimited(Ref("DatatypeSegment")),
+            optional=True,
         ),
         Sequence(
             "RETURNS",
@@ -1158,12 +1134,10 @@ class CreateModelStatementSegment(BaseSegment):
             Ref("QuotedLiteralSegment"),
             optional=True,
         ),
-        Sequence(
-            "IAM_ROLE",
-            OneOf(
-                "DEFAULT",
-                Ref("QuotedLiteralSegment"),
-            ),
+        "IAM_ROLE",
+        OneOf(
+            "DEFAULT",
+            Ref("QuotedLiteralSegment"),
         ),
         Sequence(
             "AUTO",
@@ -1218,32 +1192,30 @@ class CreateModelStatementSegment(BaseSegment):
         Sequence(
             "SETTINGS",
             Bracketed(
+                "S3_BUCKET",
+                Ref("QuotedLiteralSegment"),
                 Sequence(
-                    "S3_BUCKET",
+                    "KMS_KEY_ID",
                     Ref("QuotedLiteralSegment"),
-                    Sequence(
-                        "KMS_KEY_ID",
-                        Ref("QuotedLiteralSegment"),
-                        optional=True,
+                    optional=True,
+                ),
+                Sequence(
+                    "S3_GARBAGE_COLLECT",
+                    OneOf(
+                        "ON",
+                        "OFF",
                     ),
-                    Sequence(
-                        "S3_GARBAGE_COLLECT",
-                        OneOf(
-                            "ON",
-                            "OFF",
-                        ),
-                        optional=True,
-                    ),
-                    Sequence(
-                        "MAX_CELLS",
-                        Ref("NumericLiteralSegment"),
-                        optional=True,
-                    ),
-                    Sequence(
-                        "MAX_RUNTIME",
-                        Ref("NumericLiteralSegment"),
-                        optional=True,
-                    ),
+                    optional=True,
+                ),
+                Sequence(
+                    "MAX_CELLS",
+                    Ref("NumericLiteralSegment"),
+                    optional=True,
+                ),
+                Sequence(
+                    "MAX_RUNTIME",
+                    Ref("NumericLiteralSegment"),
+                    optional=True,
                 ),
             ),
             optional=True,
@@ -1480,7 +1452,6 @@ class CreateLibraryStatementSegment(BaseSegment):
                 "REGION",
                 Ref.keyword("AS", optional=True),
                 Ref("QuotedLiteralSegment"),
-                optional=True,
             ),
         ),
     )
@@ -1505,9 +1476,8 @@ class UnloadStatementSegment(BaseSegment):
                 "REGION",
                 Ref.keyword("AS", optional=True),
                 Ref("QuotedLiteralSegment"),
-                optional=True,
             ),
-            Ref("CompressionTypeGrammar", optional=True),
+            Ref("CompressionTypeGrammar"),
             Sequence(
                 Sequence(
                     "FORMAT",
@@ -1519,7 +1489,6 @@ class UnloadStatementSegment(BaseSegment):
                     "JSON",
                     "PARQUET",
                 ),
-                optional=True,
             ),
             Sequence(
                 "PARTITION",
@@ -1537,7 +1506,6 @@ class UnloadStatementSegment(BaseSegment):
                     "FALSE",
                     optional=True,
                 ),
-                optional=True,
             ),
             Sequence(
                 "EXTENSION",
@@ -1552,7 +1520,6 @@ class UnloadStatementSegment(BaseSegment):
                     ),
                     optional=True,
                 ),
-                optional=True,
             ),
             OneOf(
                 Sequence(
@@ -1565,48 +1532,42 @@ class UnloadStatementSegment(BaseSegment):
                     Ref.keyword("AS", optional=True),
                     Ref("QuotedLiteralSegment"),
                 ),
-                optional=True,
             ),
             Sequence(
                 "MANIFEST",
                 Ref.keyword("VERBOSE", optional=True),
-                optional=True,
             ),
             Sequence(
                 "NULL",
                 "AS",
                 Ref("QuotedLiteralSegment"),
-                optional=True,
             ),
             Sequence(
                 "NULL",
                 "AS",
                 Ref("QuotedLiteralSegment"),
-                optional=True,
             ),
             AnySetOf(
                 OneOf(
                     "MAXFILESIZE",
                     "ROWGROUPSIZE",
                 ),
-                Ref.keyword("AS", optional=True),
+                "AS",
                 Ref("NumericLiteralSegment"),
                 OneOf(
                     "MB",
                     "GB",
                 ),
-                optional=True,
             ),
             Sequence(
                 "ENCRYPTED",
                 Ref.keyword("AUTO", optional=True),
-                optional=True,
             ),
-            Ref.keyword("ALLOWOVERWRITE", optional=True),
-            Ref.keyword("CLEANPATH", optional=True),
-            Ref.keyword("ESCAPE", optional=True),
-            Ref.keyword("ADDQUOTES", optional=True),
-            Ref.keyword("HEADER", optional=True),
+            "ALLOWOVERWRITE",
+            "CLEANPATH",
+            "ESCAPE",
+            "ADDQUOTES",
+            "HEADER",
         ),
     )
 
@@ -1633,10 +1594,9 @@ class CopyStatementSegment(postgres.CopyStatementSegment):
                 "REGION",
                 Ref.keyword("AS", optional=True),
                 Ref("QuotedLiteralSegment"),
-                optional=True,
             ),
-            Ref("CompressionTypeGrammar", optional=True),
-            Ref("DataFormatSegment", optional=True),
+            Ref("CompressionTypeGrammar"),
+            Ref("DataFormatSegment"),
             OneOf(
                 Sequence(
                     "DELIMITER",
@@ -1648,24 +1608,20 @@ class CopyStatementSegment(postgres.CopyStatementSegment):
                     Ref.keyword("AS", optional=True),
                     Ref("QuotedLiteralSegment"),
                 ),
-                optional=True,
             ),
             Sequence(
                 "ENCRYPTED",
                 Ref.keyword("AUTO", optional=True),
-                optional=True,
             ),
-            Ref.keyword("MANIFEST", optional=True),
+            "MANIFEST",
             Sequence(
                 "COMPROWS",
                 Ref("NumericLiteralSegment"),
-                optional=True,
             ),
             Sequence(
                 "MAXERROR",
                 Ref.keyword("AS", optional=True),
                 Ref("NumericLiteralSegment"),
-                optional=True,
             ),
             Sequence(
                 "COMPUPDATE",
@@ -1677,7 +1633,6 @@ class CopyStatementSegment(postgres.CopyStatementSegment):
                     "FALSE",
                     optional=True,
                 ),
-                optional=True,
             ),
             Sequence(
                 "STATUPDATE",
@@ -1688,17 +1643,15 @@ class CopyStatementSegment(postgres.CopyStatementSegment):
                     "FALSE",
                     optional=True,
                 ),
-                optional=True,
             ),
-            Ref.keyword("NOLOAD", optional=True),
-            Ref.keyword("ACCEPTANYDATE", optional=True),
+            "NOLOAD",
+            "ACCEPTANYDATE",
             Sequence(
                 "ACCEPTINVCHARS",
                 Ref.keyword("AS", optional=True),
                 Ref("QuotedLiteralSegment", optional=True),
-                optional=True,
             ),
-            Ref.keyword("BLANKSASNULL", optional=True),
+            "BLANKSASNULL",
             Sequence(
                 "DATEFORMAT",
                 Ref.keyword("AS", optional=True),
@@ -1706,9 +1659,8 @@ class CopyStatementSegment(postgres.CopyStatementSegment):
                     "AUTO",
                     Ref("QuotedLiteralSegment"),
                 ),
-                optional=True,
             ),
-            Ref.keyword("EMPTYASNULL", optional=True),
+            "EMPTYASNULL",
             Sequence(
                 "ENCODING",
                 Ref.keyword("AS", optional=True),
@@ -1718,31 +1670,27 @@ class CopyStatementSegment(postgres.CopyStatementSegment):
                     "UTF16BE",
                     "UTF16LE",
                 ),
-                optional=True,
             ),
-            Ref.keyword("ESCAPE", optional=True),
-            Ref.keyword("EXPLICIT_IDS", optional=True),
-            Ref.keyword("FILLRECORD", optional=True),
-            Ref.keyword("IGNOREBLANKLINES", optional=True),
+            "ESCAPE",
+            "EXPLICIT_IDS",
+            "FILLRECORD",
+            "IGNOREBLANKLINES",
             Sequence(
                 "IGNOREHEADER",
                 Ref.keyword("AS", optional=True),
                 Ref("LiteralGrammar"),
-                optional=True,
             ),
             Sequence(
                 "NULL",
                 "AS",
                 Ref("QuotedLiteralSegment"),
-                optional=True,
             ),
             Sequence(
                 "READRATIO",
                 Ref("NumericLiteralSegment"),
-                optional=True,
             ),
-            Ref.keyword("REMOVEQUOTES", optional=True),
-            Ref.keyword("ROUNDEC", optional=True),
+            "REMOVEQUOTES",
+            "ROUNDEC",
             Sequence(
                 "TIMEFORMAT",
                 Ref.keyword("AS", optional=True),
@@ -1752,10 +1700,9 @@ class CopyStatementSegment(postgres.CopyStatementSegment):
                     "EPOCHMILLISECS",
                     Ref("QuotedLiteralSegment"),
                 ),
-                optional=True,
             ),
-            Ref.keyword("TRIMBLANKS", optional=True),
-            Ref.keyword("TRUNCATECOLUMNS", optional=True),
+            "TRIMBLANKS",
+            "TRUNCATECOLUMNS",
         ),
     )
 
@@ -1840,9 +1787,8 @@ class ProcedureParameterListSegment(BaseSegment):
                     Ref(
                         "ParameterNameSegment",
                         exclude=OneOf(_param_type, Ref("ArgModeGrammar")),
-                        optional=True,
                     ),
-                    Ref("ArgModeGrammar", optional=True),
+                    Ref("ArgModeGrammar"),
                     max_times_per_element=1,
                 ),
                 _param_type,
@@ -1890,7 +1836,8 @@ class AlterProcedureStatementSegment(BaseSegment):
                 "OWNER",
                 "TO",
                 OneOf(
-                    OneOf(Ref("ParameterNameSegment"), Ref("QuotedIdentifierSegment")),
+                    Ref("ParameterNameSegment"),
+                    Ref("QuotedIdentifierSegment"),
                     "CURRENT_USER",
                     "SESSION_USER",
                 ),
@@ -2325,10 +2272,8 @@ class GrantUsageDatashareStatementSegment(BaseSegment):
             Sequence("NAMESPACE", Ref("QuotedLiteralSegment")),
             Sequence(
                 "ACCOUNT",
-                Sequence(
-                    Ref("QuotedLiteralSegment"),
-                    Sequence("VIA", "DATA", "CATALOG", optional=True),
-                ),
+                Ref("QuotedLiteralSegment"),
+                Sequence("VIA", "DATA", "CATALOG", optional=True),
             ),
         ),
     )
@@ -2363,10 +2308,8 @@ class CreateRlsPolicyStatementSegment(BaseSegment):
             ),
             optional=True,
         ),
-        Sequence(
-            "USING",
-            Bracketed(Ref("ExpressionSegment")),
-        ),
+        "USING",
+        Bracketed(Ref("ExpressionSegment")),
     )
 
 
@@ -2391,13 +2334,11 @@ class ManageRlsPolicyStatementSegment(BaseSegment):
         ),
         OneOf("TO", "FROM"),
         Delimited(
-            OneOf(
-                Sequence(
-                    Ref.keyword("ROLE", optional=True),
-                    Ref("RoleReferenceSegment"),
-                ),
-                "PUBLIC",
+            Sequence(
+                Ref.keyword("ROLE", optional=True),
+                Ref("RoleReferenceSegment"),
             ),
+            "PUBLIC",
         ),
     )
 
@@ -2690,13 +2631,11 @@ class StatementSegment(postgres.StatementSegment):
             Ref("CreateLibraryStatementSegment"),
             Ref("CreateGroupStatementSegment"),
             Ref("AlterUserStatementSegment"),
-            Ref("AlterGroupStatementSegment"),
             Ref("CreateExternalTableAsStatementSegment"),
             Ref("CreateExternalTableStatementSegment"),
             Ref("CreateExternalSchemaStatementSegment"),
             Ref("DataFormatSegment"),
             Ref("UnloadStatementSegment"),
-            Ref("CopyStatementSegment"),
             Ref("ShowModelStatementSegment"),
             Ref("CreateDatashareStatementSegment"),
             Ref("DescDatashareStatementSegment"),
@@ -2710,7 +2649,6 @@ class StatementSegment(postgres.StatementSegment):
             Ref("ShowStatementSegment"),
             Ref("AltereDatashareStatementSegment"),
             Ref("AnalyzeCompressionStatementSegment"),
-            Ref("AlterProcedureStatementSegment"),
             Ref("CallStatementSegment"),
             Ref("CreateRlsPolicyStatementSegment"),
             Ref("ManageRlsPolicyStatementSegment"),
@@ -2746,7 +2684,7 @@ class PartitionedBySegment(BaseSegment):
     type = "partitioned_by_segment"
 
     match_grammar = Sequence(
-        Ref.keyword("PARTITIONED"),
+        "PARTITIONED",
         "BY",
         Bracketed(
             Delimited(
@@ -3041,8 +2979,8 @@ class TableExpressionSegment(ansi.TableExpressionSegment):
 
     match_grammar = ansi.TableExpressionSegment.match_grammar.copy(
         insert=[
-            Ref("ObjectUnpivotSegment", optional=True),
-            Ref("ArrayUnnestSegment", optional=True),
+            Ref("ObjectUnpivotSegment"),
+            Ref("ArrayUnnestSegment"),
             Sequence(
                 Ref("TableReferenceSegment"),
                 Ref("AccessorGrammar"),
@@ -3151,14 +3089,21 @@ class FunctionSegment(ansi.FunctionSegment):
             # Treat functions which take date parts separately
             # So those functions parse date parts as DatetimeUnitSegment
             # rather than identifiers.
-            Sequence(
-                Ref("DatePartFunctionNameSegment"),
-                Ref("DateTimeFunctionContentsSegment"),
-            ),
+            Ref("DatePartFunctionNameSegment"),
+            Ref("DateTimeFunctionContentsSegment"),
         ),
         Sequence(
-            Sequence(
-                OneOf(
+            OneOf(
+                Ref(
+                    "FunctionNameSegment",
+                    exclude=OneOf(
+                        Ref("DatePartFunctionNameSegment"),
+                        Ref("ValuesClauseSegment"),
+                        Ref("ConvertFunctionNameSegment"),
+                    ),
+                ),
+                Sequence(
+                    "APPROXIMATE",
                     Ref(
                         "FunctionNameSegment",
                         exclude=OneOf(
@@ -3167,20 +3112,9 @@ class FunctionSegment(ansi.FunctionSegment):
                             Ref("ConvertFunctionNameSegment"),
                         ),
                     ),
-                    Sequence(
-                        Ref.keyword("APPROXIMATE"),
-                        Ref(
-                            "FunctionNameSegment",
-                            exclude=OneOf(
-                                Ref("DatePartFunctionNameSegment"),
-                                Ref("ValuesClauseSegment"),
-                                Ref("ConvertFunctionNameSegment"),
-                            ),
-                        ),
-                    ),
                 ),
-                Ref("FunctionContentsSegment"),
             ),
+            Ref("FunctionContentsSegment"),
             Ref("PostFunctionGrammar", optional=True),
         ),
         Sequence(
@@ -3256,9 +3190,9 @@ class CreateMaterializedViewStatementSegment(
         "AS",
         OneOf(
             OptionallyBracketed(Ref("SelectableGrammar")),
-            OptionallyBracketed(Sequence("TABLE", Ref("TableReferenceSegment"))),
+            OptionallyBracketed("TABLE", Ref("TableReferenceSegment")),
             Ref("ValuesClauseSegment"),
-            OptionallyBracketed(Sequence("EXECUTE", Ref("FunctionSegment"))),
+            OptionallyBracketed("EXECUTE", Ref("FunctionSegment")),
         ),
         Ref("WithDataClauseSegment", optional=True),
     )
@@ -3376,7 +3310,7 @@ class SelectClauseSegment(postgres.SelectClauseSegment):
                     Delimited(
                         Ref("SelectClauseElementSegment"),
                         allow_trailing=False,
-                        terminators=[Ref.keyword("EXCLUDE")],
+                        terminators=["EXCLUDE"],
                     ),
                     Ref("ExcludeClauseSegment"),
                 ),
@@ -3388,7 +3322,7 @@ class SelectClauseSegment(postgres.SelectClauseSegment):
                             Ref("SelectClauseElementSegment"),
                             optional=True,
                             allow_trailing=True,
-                            terminators=[Ref.keyword("EXCLUDE")],
+                            terminators=["EXCLUDE"],
                         ),
                         optional=True,
                     ),
@@ -3646,8 +3580,8 @@ class AccessPermissionSegment(ansi.AccessPermissionSegment):
 
     match_grammar = ansi.AccessPermissionSegment.match_grammar.copy(
         insert=[
-            Ref.keyword("DROP"),
-            Ref.keyword("ALTER"),
+            "DROP",
+            "ALTER",
         ],
     )
 
