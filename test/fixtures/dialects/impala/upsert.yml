@@ -1,0 +1,394 @@
+# YML test files are auto-generated from SQL files and should not be edited by
+# hand. To help enforce this, the "hash" field in the file must match a hash
+# computed by SQLFluff when running the tests. Please run
+# `python test/generate_parse_fixture_yml.py`  to generate them after adding or
+# altering SQL files.
+_hash: 88aa06fcb4632dac5774fff58eb531390efd7ebb40be19bb4723870279b5ac6b
+file:
+- statement:
+    upsert_statement:
+    - keyword: UPSERT
+    - keyword: INTO
+    - table_reference:
+        naked_identifier: kudu_table
+    - bracketed:
+      - start_bracket: (
+      - column_reference:
+          naked_identifier: pk
+      - comma: ','
+      - column_reference:
+          naked_identifier: c1
+      - comma: ','
+      - column_reference:
+          naked_identifier: c2
+      - comma: ','
+      - column_reference:
+          naked_identifier: c3
+      - end_bracket: )
+    - values_clause:
+      - keyword: VALUES
+      - bracketed:
+        - start_bracket: (
+        - numeric_literal: '0'
+        - comma: ','
+        - quoted_literal: "'hello'"
+        - comma: ','
+        - numeric_literal: '50'
+        - comma: ','
+        - boolean_literal: 'true'
+        - end_bracket: )
+      - comma: ','
+      - bracketed:
+        - start_bracket: (
+        - numeric_literal: '1'
+        - comma: ','
+        - quoted_literal: "'world'"
+        - comma: ','
+        - numeric_literal:
+            sign_indicator: '-'
+            numeric_literal: '1'
+        - comma: ','
+        - boolean_literal: 'false'
+        - end_bracket: )
+- statement_terminator: ;
+- statement:
+    upsert_statement:
+    - keyword: UPSERT
+    - keyword: INTO
+    - table_reference:
+        naked_identifier: production_table
+    - select_statement:
+        select_clause:
+          keyword: SELECT
+          select_clause_element:
+            wildcard_expression:
+              wildcard_identifier:
+                star: '*'
+        from_clause:
+          keyword: FROM
+          from_expression:
+            from_expression_element:
+              table_expression:
+                table_reference:
+                  naked_identifier: staging_table
+- statement_terminator: ;
+- statement:
+    upsert_statement:
+    - keyword: UPSERT
+    - keyword: INTO
+    - table_reference:
+        naked_identifier: production_table
+    - select_statement:
+        select_clause:
+          keyword: SELECT
+          select_clause_element:
+            wildcard_expression:
+              wildcard_identifier:
+                star: '*'
+        from_clause:
+          keyword: FROM
+          from_expression:
+            from_expression_element:
+              table_expression:
+                table_reference:
+                  naked_identifier: staging_table
+        where_clause:
+          keyword: WHERE
+          expression:
+          - column_reference:
+              naked_identifier: c1
+          - keyword: IS
+          - keyword: NOT
+          - null_literal: 'NULL'
+          - binary_operator: AND
+          - column_reference:
+              naked_identifier: c2
+          - comparison_operator:
+              raw_comparison_operator: '>'
+          - numeric_literal: '0'
+- statement_terminator: ;
+- statement:
+    upsert_statement:
+    - keyword: UPSERT
+    - keyword: INTO
+    - keyword: TABLE
+    - table_reference:
+      - naked_identifier: db
+      - dot: .
+      - naked_identifier: foo
+    - bracketed:
+      - start_bracket: (
+      - column_reference:
+          naked_identifier: col1
+      - comma: ','
+      - column_reference:
+          naked_identifier: col2
+      - end_bracket: )
+    - select_statement:
+        select_clause:
+        - keyword: SELECT
+        - select_clause_element:
+            column_reference:
+              naked_identifier: col1
+        - comma: ','
+        - select_clause_element:
+            column_reference:
+              naked_identifier: col2
+        from_clause:
+          keyword: FROM
+          from_expression:
+            from_expression_element:
+              table_expression:
+                table_reference:
+                - naked_identifier: db
+                - dot: .
+                - naked_identifier: foo2
+- statement_terminator: ;
+- statement:
+    upsert_statement:
+    - keyword: UPSERT
+    - keyword: INTO
+    - table_reference:
+      - naked_identifier: db
+      - dot: .
+      - naked_identifier: foo
+    - values_clause:
+        keyword: VALUES
+        bracketed:
+          start_bracket: (
+          numeric_literal: '1'
+          comma: ','
+          quoted_literal: "'a'"
+          end_bracket: )
+- statement_terminator: ;
+- statement:
+    upsert_statement:
+    - keyword: UPSERT
+    - start_square_bracket: '['
+    - keyword: SHUFFLE
+    - end_square_bracket: ']'
+    - keyword: INTO
+    - table_reference:
+      - naked_identifier: db
+      - dot: .
+      - naked_identifier: foo
+    - select_statement:
+        select_clause:
+        - keyword: SELECT
+        - select_clause_element:
+            column_reference:
+              naked_identifier: col1
+        - comma: ','
+        - select_clause_element:
+            column_reference:
+              naked_identifier: col2
+        from_clause:
+          keyword: FROM
+          from_expression:
+            from_expression_element:
+              table_expression:
+                table_reference:
+                - naked_identifier: db
+                - dot: .
+                - naked_identifier: foo2
+- statement_terminator: ;
+- statement:
+    upsert_statement:
+    - keyword: UPSERT
+    - keyword: INTO
+    - table_reference:
+      - naked_identifier: db
+      - dot: .
+      - naked_identifier: foo
+    - bracketed:
+      - start_bracket: (
+      - column_reference:
+          naked_identifier: col1
+      - comma: ','
+      - column_reference:
+          naked_identifier: col2
+      - end_bracket: )
+    - start_square_bracket: '['
+    - keyword: NOSHUFFLE
+    - end_square_bracket: ']'
+    - select_statement:
+        select_clause:
+        - keyword: SELECT
+        - select_clause_element:
+            column_reference:
+              naked_identifier: col1
+        - comma: ','
+        - select_clause_element:
+            column_reference:
+              naked_identifier: col2
+        from_clause:
+          keyword: FROM
+          from_expression:
+            from_expression_element:
+              table_expression:
+                table_reference:
+                - naked_identifier: db
+                - dot: .
+                - naked_identifier: foo2
+- statement_terminator: ;
+- statement:
+    upsert_statement:
+    - keyword: UPSERT
+    - keyword: INTO
+    - table_reference:
+      - naked_identifier: db
+      - dot: .
+      - naked_identifier: foo
+    - select_statement:
+        select_clause:
+        - keyword: SELECT
+        - select_clause_element:
+            column_reference:
+              naked_identifier: col1
+        - comma: ','
+        - select_clause_element:
+            column_reference:
+              naked_identifier: col2
+        from_clause:
+          keyword: FROM
+          from_expression:
+            from_expression_element:
+              table_expression:
+                table_reference:
+                - naked_identifier: db
+                - dot: .
+                - naked_identifier: foo2
+- statement_terminator: ;
+- statement:
+    upsert_statement:
+    - keyword: UPSERT
+    - keyword: INTO
+    - table_reference:
+      - naked_identifier: db
+      - dot: .
+      - naked_identifier: foo
+    - set_expression:
+      - select_statement:
+          select_clause:
+            keyword: SELECT
+            select_clause_element:
+              column_reference:
+                naked_identifier: col1
+          from_clause:
+            keyword: FROM
+            from_expression:
+              from_expression_element:
+                table_expression:
+                  table_reference:
+                  - naked_identifier: db
+                  - dot: .
+                  - naked_identifier: foo2
+      - set_operator:
+        - keyword: UNION
+        - keyword: ALL
+      - select_statement:
+          select_clause:
+            keyword: SELECT
+            select_clause_element:
+              column_reference:
+                naked_identifier: col1
+          from_clause:
+            keyword: FROM
+            from_expression:
+              from_expression_element:
+                table_expression:
+                  table_reference:
+                  - naked_identifier: db
+                  - dot: .
+                  - naked_identifier: foo3
+- statement_terminator: ;
+- statement:
+    upsert_statement:
+    - keyword: UPSERT
+    - keyword: INTO
+    - table_reference:
+      - naked_identifier: db
+      - dot: .
+      - naked_identifier: foo
+    - with_compound_statement:
+        keyword: WITH
+        common_table_expression:
+          naked_identifier: t
+          keyword: AS
+          bracketed:
+            start_bracket: (
+            select_statement:
+              select_clause:
+                keyword: SELECT
+                select_clause_element:
+                  column_reference:
+                    naked_identifier: col1
+              from_clause:
+                keyword: FROM
+                from_expression:
+                  from_expression_element:
+                    table_expression:
+                      table_reference:
+                      - naked_identifier: db
+                      - dot: .
+                      - naked_identifier: foo2
+            end_bracket: )
+        select_statement:
+          select_clause:
+            keyword: SELECT
+            select_clause_element:
+              column_reference:
+                naked_identifier: col1
+          from_clause:
+            keyword: FROM
+            from_expression:
+              from_expression_element:
+                table_expression:
+                  table_reference:
+                    naked_identifier: t
+- statement_terminator: ;
+- statement:
+    with_compound_statement:
+      keyword: WITH
+      common_table_expression:
+        naked_identifier: t
+        keyword: AS
+        bracketed:
+          start_bracket: (
+          select_statement:
+            select_clause:
+              keyword: SELECT
+              select_clause_element:
+                column_reference:
+                  naked_identifier: col1
+            from_clause:
+              keyword: FROM
+              from_expression:
+                from_expression_element:
+                  table_expression:
+                    table_reference:
+                    - naked_identifier: db
+                    - dot: .
+                    - naked_identifier: foo2
+          end_bracket: )
+      upsert_statement:
+      - keyword: UPSERT
+      - keyword: INTO
+      - table_reference:
+        - naked_identifier: db
+        - dot: .
+        - naked_identifier: foo
+      - select_statement:
+          select_clause:
+            keyword: SELECT
+            select_clause_element:
+              column_reference:
+                naked_identifier: col1
+          from_clause:
+            keyword: FROM
+            from_expression:
+              from_expression_element:
+                table_expression:
+                  table_reference:
+                    naked_identifier: t
+- statement_terminator: ;
